@@ -182,6 +182,14 @@ nav .btn{min-height:40px;padding:0 16px;font-size:14px}
 .total p{color:#4c473c;font-size:15px;margin-top:8px}
 .total .btn{background:var(--ink);color:var(--paper);border-color:var(--ink);align-self:flex-start}
 
+/* ads */
+.wall.ads{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:1000px){.wall.ads{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.wall.ads{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wall.ads .card .views{font-size:30px;color:var(--chalk)}
+.wall.ads .card .rank{font-family:var(--sans);font-size:13px;font-weight:600;padding:6px 9px}
+.adnote{margin-top:22px;font-size:14px;color:var(--dim);max-width:80ch}
+
 /* case */
 .case .in{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,72px);align-items:start}
 .case .card{max-width:320px}
@@ -282,6 +290,7 @@ dialog .out a{color:var(--lime)}
   <b>Adarsh Pratap Singh</b>
   <a class="l" href="#edit">Open the edit</a>
   <a class="l" href="#work">Work</a>
+  <a class="l" href="#ads">Ads</a>
   <a class="l" href="#process">Process</a>
   <a class="l" href="#about">About</a>
   <a class="btn" href="mailto:bydefaultadarsh@gmail.com?subject=Editing%20work">Email me</a>
@@ -371,6 +380,18 @@ dialog .out a{color:var(--lime)}
     <p class="src">Public view counts on Instagram and YouTube, read 13–14 Dec 2026. Where an edit ran on both, the views are added.</p>
   </div>
   <div class="wall" id="wall"></div>
+</div></section>
+
+<section class="band" id="ads" style="background:var(--night2)"><div class="in">
+  <div class="head">
+    <div>
+      <h2>Spec ads for brands, <em>built with AI</em></h2>
+      <p class="lede">Three paid-social style ads for made-up brands: a mini-drama, a hook test (one body, three openers) and a UGC-style story. I wrote the scripts and directed every frame with an AI workflow: Claude Code + HyperFrames for the motion, an AI voiceover, and music and sound effects from the HeyGen library.</p>
+    </div>
+    <p class="src">Spec work · fictional brands · not client work</p>
+  </div>
+  <div class="wall ads" id="adwall"></div>
+  <p class="adnote">Tally Town shows creative testing: the same 14 seconds of body with three different first seconds (a question, the result first, a pattern break), ready to run against each other.</p>
 </div></section>
 
 <section class="band case" id="case" style="background:var(--night2)"><div class="in">
@@ -496,6 +517,17 @@ const card = (e, i) => '<button class="card" data-play="' + i + '" aria-label="P
   '<div class="split">' + esc(e.split) + '</div><div class="ti">' + esc(e.t) + '</div></button>';
 $('wall').innerHTML = edits.map(card).join('') + '<div class="total"><div><div class="n"><mark>' + fmt(total) + '</mark></div><p>views across these 7 edits, on a page and a channel I built from zero.</p></div><a class="btn" href="#contact">Send me your footage</a></div>';
 $('caseCard').innerHTML = card(edits[1], 1);
+const ads = [
+  {t:'Penny: Card declined on a first date', brand:'Penny', kind:'Drama ad', len:'28 s', local:'ads/penny', note:'Budgeting app · problem, rewind, turn, payoff'},
+  {t:'Sipsy: My cat stopped drinking water', brand:'Sipsy', kind:'UGC-style story', len:'24 s', local:'ads/sipsy', note:'Pet water fountain · hook, problem, reveal, 3 proofs'},
+  {t:'Tally Town, hook A: Is your kid scared of math?', brand:'Tally Town A', kind:'Hook: question', len:'17 s', local:'ads/tally_a', note:'Kids math card game · same body, opener A'},
+  {t:'Tally Town, hook B: He asked for MORE math', brand:'Tally Town B', kind:'Hook: result first', len:'17 s', local:'ads/tally_b', note:'Kids math card game · same body, opener B'},
+  {t:'Tally Town, hook C: Stop buying worksheets', brand:'Tally Town C', kind:'Hook: pattern break', len:'17 s', local:'ads/tally_c', note:'Kids math card game · same body, opener C'}
+];
+const adCard = (e, i) => '<button class="card" data-ad="' + i + '" aria-label="Play spec ad: ' + esc(e.t) + '"><div class="v"><img src="media/' + e.local + '.jpg" alt="" loading="lazy">' +
+  '<span class="rank">' + esc(e.kind) + '</span><span class="play"></span></div><div class="views">' + esc(e.brand) + '</div>' +
+  '<div class="split">' + esc(e.len) + ' · spec ad</div><div class="ti">' + esc(e.note) + '</div></button>';
+$('adwall').innerHTML = ads.map(adCard).join('');
 $('score').innerHTML = '<span class="tag">Scorecard</span>' + [
   [fmt(total), 'views, top 7 edits'], [edits.length, 'edits'], [fmt(total/edits.length), 'average per edit'], [fmt(edits[0].v), 'best edit'], ['190K+', 'followers built']
 ].map(s => '<div class="s"><b>' + s[0] + '</b><small>' + s[1] + '</small></div>').join('');
@@ -519,13 +551,14 @@ const open = e => {
     : '<iframe src="https://www.youtube-nocookie.com/embed/' + e.yt + '?autoplay=1&playsinline=1&rel=0" title="' + esc(e.t) + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
   const fr = screen.querySelector('iframe');
   if (fr) fr.addEventListener('load', () => fr.classList.add('ready'), {once: true});
-  $('out').innerHTML = '<a href="' + e.link + '" target="_blank" rel="noopener">Open the original post</a>';
+  $('out').innerHTML = e.link ? '<a href="' + e.link + '" target="_blank" rel="noopener">Open the original post</a>' : 'Spec ad · fictional brand · not client work';
   dlg.showModal();
 };
 dlg.addEventListener('close', () => { screen.innerHTML = ''; });
 $('close').addEventListener('click', () => dlg.close());
 dlg.addEventListener('click', ev => { if (ev.target === dlg) dlg.close(); });
 document.addEventListener('click', ev => { const c = ev.target.closest('[data-play]'); if (c) open(edits[+c.dataset.play]); });
+document.addEventListener('click', ev => { const c = ev.target.closest('[data-ad]'); if (c) open(ads[+c.dataset.ad]); });
 
 /* ---------- the edit, opened up (GT reel, 41.4 s) ---------- */
 const D = 41.4;
